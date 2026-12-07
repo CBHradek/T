@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="cs">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Links</title>
+    <title>Odkazy</title>
     <style>
         /* Black and white minimalist styling */
         body {
@@ -15,6 +15,9 @@
             align-items: center;
             padding: 50px 20px;
             margin: 0;
+            box-sizing: border-box;
+            min-height: 100vh;
+            min-height: 100dvh;
         }
 
         #link-container {
@@ -45,6 +48,30 @@
             background-color: #ffffff;
             color: #000000;
         }
+        #language-selector {
+            display: flex;
+            gap: 12px;
+            margin-top: auto;
+            padding-top: 40px;
+        }
+        .language-button {
+            width: 52px;
+            height: 52px;
+            background: #000;
+            color: #fff;
+            border: 2px solid #fff;
+            font: bold 16px Arial, sans-serif;
+            cursor: pointer;
+        }
+        .language-button:hover, .language-button[aria-pressed="true"] {
+            background: #fff;
+            color: #000;
+        }
+        .language-button:focus-visible, .link-window:focus-visible {
+            outline: 2px dashed #fff;
+            outline-offset: 4px;
+        }
+        .link-window { overflow-wrap: anywhere; }
     </style>
 </head>
 <body>
@@ -52,47 +79,80 @@
     <div id="link-container">
         </div>
 
+    <footer id="language-selector" aria-label="Jazyk">
+        <button class="language-button" type="button" data-lang="pl" lang="pl" aria-label="Polski" aria-pressed="false">PL</button>
+        <button class="language-button" type="button" data-lang="cs" lang="cs" aria-label="Čeština" aria-pressed="true">CZ</button>
+        <button class="language-button" type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+    </footer>
     <script>
-        // Fetch the text file containing your links
-        fetch('redirection_links.txt')
-            .then(response => response.text())
+        const container = document.getElementById('link-container');
+        const selector = document.getElementById('language-selector');
+        const buttons = document.querySelectorAll('.language-button');
+        const labels = {
+            cs: {title: 'Odkazy', language: 'Jazyk', loading: 'Načítání…', error: 'Odkazy se nepodařilo načíst.'},
+            pl: {title: 'Linki', language: 'Język', loading: 'Ładowanie…', error: 'Nie udało się wczytać linków.'},
+            en: {title: 'Links', language: 'Language', loading: 'Loading…', error: 'Could not load links.'}
+        };
+        let language = 'cs';
+        let entries = null;
+        let failed = false;
+
+        function render() {
+            document.documentElement.lang = language;
+            document.title = labels[language].title;
+            selector.setAttribute('aria-label', labels[language].language);
+            buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === language)));
+            container.replaceChildren();
+            if (entries === null) {
+                container.textContent = labels[language][failed ? 'error' : 'loading'];
+                return;
+            }
+            for (const entry of entries) {
+                const a = document.createElement('a');
+                a.href = entry.url;
+                a.textContent = entry[language] || entry.cs || entry.pl || entry.en;
+                a.className = 'link-window';
+                if (entry.action === 'download') a.setAttribute('download', '');
+                container.appendChild(a);
+            }
+        }
+        buttons.forEach(button => button.addEventListener('click', () => {
+            language = button.dataset.lang;
+            render();
+        }));
+        render();
+        fetch('redirection_links.txt', {cache: 'no-cache'})
+            .then(response => {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.text();
+            })
             .then(text => {
-                const container = document.getElementById('link-container');
-                const lines = text.split('\n');
-
-                lines.forEach(line => {
-                    // Ignore empty lines or comment lines starting with #
-                    if (line.trim() === '' || line.startsWith('#')) return;
-
-                    // Split the line into 3 parts based on the '|' symbol
+                entries = [];
+                for (const raw of text.split(/\r?\n/)) {
+                    const line = raw.trim();
+                    if (!line || line.startsWith('#')) continue;
                     const parts = line.split('|').map(part => part.trim());
-
-                    // Ensure the line was formatted correctly with 3 parts
-                    if (parts.length === 3) {
-                        const title = parts[0];
-                        const url = parts[1];
-                        const actionType = parts[2].toLowerCase();
-
-                        // Create the HTML button element
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.textContent = title;
-                        a.className = 'link-window';
-
-                        // If the text file says 'download', force it to download the file
-                        if (actionType === 'download') {
-                            a.setAttribute('download', '');
-                        }
-
-                        // Add the button to the page
-                        container.appendChild(a);
-                    }
-                });
+                    let cs, pl, en, url, action;
+                    if (parts.length === 5) [cs, pl, en, url, action] = parts;
+                    else if (parts.length === 3) {
+                        [cs, url, action] = parts;
+                        pl = en = cs;
+                    } else { console.warn('Invalid line:', line); continue; }
+                    action = action.toLowerCase();
+                    if (!url || !['redirect', 'download'].includes(action)) continue;
+                    try {
+                        if (!['http:', 'https:'].includes(new URL(url, document.baseURI).protocol)) continue;
+                    } catch { continue; }
+                    entries.push({cs, pl, en, url, action});
+                }
+                render();
             })
             .catch(error => {
-                console.error('Error loading the links file:', error);
-                document.getElementById('link-container').innerHTML = '<p>Error loading links.</p>';
+                console.error(error);
+                failed = true;
+                render();
             });
     </script>
 </body>
 </html>
+
