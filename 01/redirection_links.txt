@@ -1,10 +1,11 @@
-# Add your links below. Rearrange the lines to change the order.
-# Format: Button Text | File/URL | redirect OR download
+# Format: Czech | Polish | English | File/URL | redirect OR download
+# One link per line. Rearrange lines to change the order.
+# Use UTF-8. Keep the | separators. Lines beginning with # are ignored.
 
-Jak sie chodzilo kiedysik do kosciola? | https://youtu.be/oKDz3G5Fsxo | redirect
-Historie Sboru PDF | POHLED DO STOLETE HISTORIE HRADECKEHO SBORU.pdf | redirect
-Młodzieżowo Dorostowy Śpiywnik 🔥🎵 | TÁBOROVÝ_ZPĚVNÍK.pdf | redirect
-Naszo glowno strona | https://www.naskale.info | redirect
-Nasz YouTube | https://www.youtube.com/@cbhradek1675 | redirect
+Jak se dříve chodilo do kostela? (YT) | Jak sie chodzilo kiedysik do kosciola? (YT) | How did people go to church in the past? (YT) | https://youtu.be/oKDz3G5Fsxo | redirect
+Historie sboru (PDF) | Historia Sboru PDF | History of our church (PDF) | POHLED DO STOLETE HISTORIE HRADECKEHO SBORU.pdf | redirect
+Dorostovo a mládežový zpěvník 🔥🎵 | Młodzieżowo Dorostowy Śpiewnik 🔥🎵 | Youth songbook 🔥🎵 | TÁBOROVÝ_ZPĚVNÍK.pdf | redirect
+Naše hlavní stránka | Nasza strona główna | Our main website | https://www.naskale.info | redirect
+Náš YouTube | Nasz YouTube | Our YouTube | https://www.youtube.com/@cbhradek1675 | redirect
 
 
